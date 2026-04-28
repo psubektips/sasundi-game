@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Sasundi - Game Aksara Sunda</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  background: linear-gradient(to right, #a8edea, #fed6e3);
+  text-align: center;
+}
+
+#container {
+  max-width: 600px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  color: #2c3e50;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+.correct { background: #2ecc71; color: white; }
+.wrong { background: #e74c3c; color: white; }
+
+#progressBar {
+  width: 100%;
+  background: #ddd;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
+#progress {
+  height: 10px;
+  width: 0%;
+  background: #27ae60;
+  border-radius: 10px;
+}
+
+.badge {
+  font-size: 20px;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="container">
+
+<h1>🎮 Sasundi</h1>
+
+<div id="start" class="card">
+  <h2>Masukkan Nama</h2>
+  <input id="nama" placeholder="Nama kamu">
+  <br><br>
+  <button onclick="mulai()">Mulai</button>
+</div>
+
+<div id="game" class="card" style="display:none;">
+  <h2 id="player"></h2>
+  <div id="progressBar"><div id="progress"></div></div>
+  <p>⏱ Waktu: <span id="timer">10</span></p>
+  <h3 id="soal"></h3>
+  <div id="pilihan"></div>
+  <p>⭐ Skor: <span id="skor">0</span></p>
+</div>
+
+<div id="akhir" class="card" style="display:none;">
+  <h2>Game Selesai!</h2>
+  <p>Skor akhir: <span id="finalSkor"></span></p>
+  <div id="badge"></div>
+  <button onclick="location.reload()">Main Lagi</button>
+</div>
+
+</div>
+
+<audio id="benarSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9b3dcb.mp3"></audio>
+<audio id="salahSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4d7d5f1d61.mp3"></audio>
+
+<script>
+let skor = 0;
+let index = 0;
+let timer;
+let waktu = 10;
+let nama = "";
+
+const soalData = [
+  { soal: "Huruf untuk 'KA'?", pilihan: ["ᮊ","ᮌ","ᮍ"], benar: "ᮊ" },
+  { soal: "Huruf untuk 'A'?", pilihan: ["ᮃ","ᮄ","ᮅ"], benar: "ᮃ" },
+  { soal: "Huruf untuk 'GA'?", pilihan: ["ᮊ","ᮌ","ᮍ"], benar: "ᮌ" },
+  { soal: "Huruf untuk 'NA'?", pilihan: ["ᮉ","ᮔ","ᮕ"], benar: "ᮔ" }
+];
+
+function mulai() {
+  nama = document.getElementById("nama").value;
+  if(nama === "") nama = "Pemain";
+
+  document.getElementById("start").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  document.getElementById("player").innerText = "Halo, " + nama;
+
+  tampilSoal();
+}
+
+function tampilSoal() {
+  if(index >= soalData.length) return selesai();
+
+  let s = soalData[index];
+  document.getElementById("soal").innerText = s.soal;
+
+  let html = "";
+  s.pilihan.forEach(p => {
+    html += `<button onclick="cek('${p}')">${p}</button>`;
+  });
+  document.getElementById("pilihan").innerHTML = html;
+
+  updateProgress();
+  startTimer();
+}
+
+function cek(pilih) {
+  clearInterval(timer);
+
+  if(pilih === soalData[index].benar) {
+    skor += 25;
+    document.getElementById("benarSound").play();
+  } else {
+    document.getElementById("salahSound").play();
+  }
+
+  document.getElementById("skor").innerText = skor;
+  index++;
+  tampilSoal();
+}
+
+function startTimer() {
+  waktu = 10;
+  document.getElementById("timer").innerText = waktu;
+
+  timer = setInterval(() => {
+    waktu--;
+    document.getElementById("timer").innerText = waktu;
+
+    if(waktu <= 0) {
+      clearInterval(timer);
+      index++;
+      tampilSoal();
+    }
+  },1000);
+}
+
+function updateProgress() {
+  let persen = (index / soalData.length) * 100;
+  document.getElementById("progress").style.width = persen + "%";
+}
+
+function selesai() {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("akhir").style.display = "block";
+
+  document.getElementById("finalSkor").innerText = skor;
+
+  let badge = "";
+  if(skor <= 50) badge = "🎓 Pemula";
+  else if(skor <= 75) badge = "🏅 Hebat";
+  else badge = "👑 Juara Aksara";
+
+  document.getElementById("badge").innerHTML = `<div class="badge">${badge}</div>`;
+}
+</script>
+
+</body>
+</html>
